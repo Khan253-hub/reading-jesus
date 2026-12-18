@@ -1,0 +1,2017 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#094068" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="리딩지저스" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>2027년 리딩지저스 성경통독 체크앱</title>
+  <style>
+    :root {
+      --bg: #f4f6f4;
+      --surface: #ffffff;
+      --surface-soft: #f8faf8;
+      --primary: #1e3a5f;
+      --primary-hover: #152b47;
+      --primary-soft: #eaf1f8;
+      --done-bg: #d9efe4;
+      --done-border: #8ec9ad;
+      --done-text: #0f5132;
+      --done-accent: #1f7a53;
+      --text: #0f172a;
+      --text-muted: #556270;
+      --border: #dde3e0;
+      --danger: #b42318;
+      --danger-soft: #fef3f2;
+      --radius: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+      --shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.14);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", "Segoe UI", sans-serif;
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    button, input, textarea {
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    /* Header */
+    .topbar {
+      background: linear-gradient(135deg, #1e3a5f 0%, #244b6d 60%, #1f5c52 100%);
+      color: #fff;
+      padding: 18px 16px 16px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.12);
+    }
+
+    .topbar-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+
+    .title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.78rem;
+      color: rgba(255, 255, 255, 0.82);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      border-radius: 9px;
+      padding: 6px 11px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.15s ease;
+    }
+
+    .icon-btn:hover { background: rgba(255, 255, 255, 0.22); }
+
+    /* Progress Summary Card inside header */
+    .hero-progress {
+      margin-top: 14px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .hero-stats {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .hero-pct {
+      font-size: 1.65rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+
+    .hero-count {
+      font-size: 0.88rem;
+      color: rgba(255, 255, 255, 0.9);
+      font-weight: 500;
+    }
+
+    .progress-track {
+      height: 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22);
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #6ee7b7, #34d399);
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .mini-stats {
+      margin-top: 10px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .mini-stat {
+      background: rgba(0, 0, 0, 0.14);
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 0.76rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .mini-stat strong {
+      font-weight: 700;
+      color: #a7f3d0;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 14px 14px 48px;
+    }
+
+    /* Next Reading Banner */
+    .next-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--done-accent);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow);
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .next-info { min-width: 0; flex: 1; }
+    .next-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--done-accent);
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+    }
+    .next-text {
+      margin-top: 2px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text);
+      overflow-wrap: anywhere;
+    }
+    .next-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .next-btns {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn-primary {
+      border: none;
+      background: var(--done-accent);
+      color: #fff;
+      border-radius: 9px;
+      padding: 8px 14px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+    .btn-primary:hover { background: #166041; }
+    .btn-primary:active { transform: scale(0.97); }
+
+    .btn-secondary {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 8px 12px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .btn-secondary:hover { background: var(--surface-soft); }
+
+    .btn-danger {
+      border: 1px solid #f5c2c0;
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-radius: 9px;
+      padding: 8px 12px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-danger:hover { background: #fee4e2; }
+
+    /* Controls Bar */
+    .controls {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+      min-width: 180px;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 8px 12px 8px 34px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 0.88rem;
+      outline: none;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .search-box input:focus {
+      border-color: var(--primary);
+      background: #fff;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: #eef2ef;
+      border-radius: 9px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 5px 10px;
+      border-radius: 7px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .seg-btn.active {
+      background: #fff;
+      color: var(--primary);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1);
+    }
+
+    .pill-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: thin;
+    }
+
+    .pill {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text-muted);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+
+    .pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .pill:hover:not(.active) { background: #e8eeeb; }
+
+    /* Cards Grid View */
+    .weeks-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 12px;
+    }
+
+    .week-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      transition: border-color 0.2s ease;
+    }
+
+    .week-card.all-done {
+      border-color: var(--done-border);
+    }
+
+    .week-head {
+      padding: 11px 13px 10px;
+      background: var(--surface-soft);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .week-card.all-done .week-head {
+      background: var(--done-bg);
+      border-bottom-color: var(--done-border);
+    }
+
+    .week-title-group { min-width: 0; }
+
+    .week-badges {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .badge-week {
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    .week-card.all-done .badge-week {
+      background: var(--done-accent);
+    }
+
+    .badge-vid {
+      border: 1px solid #c6d8ec;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease, transform 0.1s ease;
+    }
+    .badge-vid:hover {
+      background: #dce8f5;
+    }
+    .badge-vid:active {
+      transform: scale(0.96);
+    }
+    .badge-vid.done {
+      background: var(--done-accent);
+      border-color: var(--done-accent);
+      color: #fff;
+    }
+    .badge-vid.done:hover {
+      background: #166041;
+      border-color: #166041;
+    }
+
+    .week-bible {
+      margin-top: 4px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text);
+      overflow-wrap: anywhere;
+    }
+
+    .week-card.all-done .week-bible {
+      color: var(--done-text);
+    }
+
+    .week-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .week-ratio {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .week-card.all-done .week-ratio {
+      color: var(--done-text);
+    }
+
+    .week-toggle-all {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--primary);
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .week-card.all-done .week-toggle-all {
+      border-color: var(--done-border);
+      color: var(--done-text);
+    }
+
+    .week-bar {
+      height: 3px;
+      background: #e5e9e6;
+      width: 100%;
+    }
+
+    .week-bar-fill {
+      height: 100%;
+      background: var(--done-accent);
+      transition: width 0.25s ease;
+    }
+
+    .day-list {
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .day-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 9px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      transition: background 0.18s ease, border-color 0.18s ease, transform 0.1s ease;
+    }
+
+    .day-row:hover {
+      background: #f3f6f4;
+    }
+
+    .day-row.checked {
+      background: var(--done-bg);
+      border-color: #b7e1cc;
+    }
+
+    .day-toggle-area {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      padding: 0;
+      text-align: left;
+      color: inherit;
+    }
+
+    .checkbox-ui {
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      border: 2px solid #b5c0bc;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .day-row.checked .checkbox-ui {
+      background: var(--done-accent);
+      border-color: var(--done-accent);
+      transform: scale(1.06);
+    }
+
+    .checkbox-ui svg {
+      width: 14px;
+      height: 14px;
+      stroke: #fff;
+      stroke-width: 3;
+      fill: none;
+      opacity: 0;
+      transform: scale(0.5);
+      transition: all 0.16s ease;
+    }
+
+    .day-row.checked .checkbox-ui svg {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .day-text-wrap { min-width: 0; flex: 1; }
+
+    .day-main {
+      display: flex;
+      align-items: baseline;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .day-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      min-width: 38px;
+    }
+
+    .day-reading {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+      overflow-wrap: anywhere;
+    }
+
+    .day-row.checked .day-label {
+      color: var(--done-text);
+    }
+
+    .day-row.checked .day-reading {
+      color: var(--done-text);
+      text-decoration: line-through;
+      text-decoration-color: rgba(15, 81, 50, 0.45);
+    }
+
+    .day-meta {
+      margin-top: 2px;
+      font-size: 0.72rem;
+      color: var(--done-text);
+      opacity: 0.85;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .memo-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      border-radius: 7px;
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .memo-btn:hover { background: rgba(15, 23, 42, 0.07); color: var(--text); }
+    .memo-btn.has-memo { color: var(--primary); background: var(--primary-soft); }
+    .day-row.checked .memo-btn.has-memo { color: var(--done-text); background: rgba(255,255,255,0.65); }
+
+    /* Compact Table Grid View (Poster Style) */
+    .poster-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .poster-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin: 0 0 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .poster-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table.poster-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 780px;
+      font-size: 0.74rem;
+    }
+
+    table.poster-table th,
+    table.poster-table td {
+      border: 1px solid #d7dfdc;
+      text-align: center;
+      padding: 0;
+    }
+
+    table.poster-table th {
+      background: var(--primary);
+      color: #fff;
+      padding: 6px 4px;
+      font-weight: 700;
+    }
+
+    table.poster-table tr.subhead td {
+      background: #f0f4f2;
+      color: var(--text);
+      font-weight: 700;
+      padding: 5px 3px;
+      font-size: 0.7rem;
+    }
+
+    table.poster-table tr.vidhead td {
+      background: #f8faf9;
+      color: var(--text-muted);
+      padding: 0;
+      font-size: 0.68rem;
+    }
+    table.poster-table tr.vidhead td:first-child {
+      padding: 5px 4px;
+      font-weight: 700;
+    }
+    .vid-cell-btn {
+      width: 100%;
+      min-height: 28px;
+      border: none;
+      background: #f8faf9;
+      color: var(--primary);
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 4px 3px;
+      cursor: pointer;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+    .vid-cell-btn:hover {
+      background: var(--primary-soft);
+    }
+    .vid-cell-btn.done {
+      background: var(--done-accent);
+      color: #fff;
+    }
+    .vid-cell-btn.done:hover {
+      background: #166041;
+    }
+
+    table.poster-table td.day-col {
+      background: #f4f7f5;
+      color: var(--text);
+      font-weight: 700;
+      padding: 6px 5px;
+      width: 48px;
+    }
+
+    .cell-btn {
+      width: 100%;
+      height: 100%;
+      min-height: 36px;
+      border: none;
+      background: #fff;
+      color: var(--text);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 5px 3px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+
+    .cell-btn:hover { background: #eef4f1; }
+
+    .cell-btn.checked {
+      background: var(--done-bg);
+      color: var(--done-text);
+      font-weight: 700;
+    }
+
+    .cell-check-mark {
+      font-size: 0.68rem;
+      line-height: 1;
+      color: var(--done-accent);
+    }
+
+    /* Empty State */
+    .empty-state {
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 40px 16px;
+      text-align: center;
+      color: var(--text-muted);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+      backdrop-filter: blur(2px);
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--surface);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 460px;
+      max-height: 88vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-lg);
+      padding: 18px;
+      animation: modalIn 0.16s ease-out;
+    }
+
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .modal-head h2 {
+      margin: 0;
+      font-size: 1.02rem;
+      color: var(--primary);
+    }
+
+    .close-btn {
+      border: none;
+      background: #eef2ef;
+      color: var(--text);
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .field { margin-bottom: 12px; }
+    .field label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .field input, .field textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 10px;
+      font-size: 0.88rem;
+      color: var(--text);
+      background: var(--surface-soft);
+      outline: none;
+    }
+
+    .field textarea { min-height: 92px; resize: vertical; }
+    .field input:focus, .field textarea:focus { border-color: var(--primary); background: #fff; }
+
+    .modal-foot {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    .info-block {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-size: 0.83rem;
+      white-space: pre-line;
+      color: var(--text);
+      margin-bottom: 12px;
+    }
+
+    .backup-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: #0f172a;
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 200;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 600px) {
+      .mini-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .weeks-grid { grid-template-columns: 1fr; }
+      .brand h1 { font-size: 1.02rem; }
+      .hero-pct { font-size: 1.4rem; }
+      .next-card { flex-direction: column; align-items: stretch; }
+      .next-btns { width: 100%; }
+      .next-btns button { flex: 1; justify-content: center; }
+    }
+
+    /* Mobile App Bottom Navigation & Safe Areas */
+    .topbar {
+      padding-top: max(18px, env(safe-area-inset-top));
+    }
+
+    .mobile-nav {
+      display: none;
+    }
+
+    .install-guide {
+      background: #eaf4ef;
+      border: 1px solid #b7e1cc;
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-size: 0.81rem;
+      color: var(--done-text);
+      margin-bottom: 12px;
+    }
+    .install-guide strong { display: block; margin-bottom: 5px; font-size: 0.85rem; }
+    .install-guide p { margin: 4px 0; line-height: 1.45; }
+
+    @media (max-width: 768px) {
+      .container {
+        padding-bottom: calc(84px + env(safe-area-inset-bottom));
+      }
+
+      .day-row {
+        min-height: 46px;
+        padding: 10px;
+      }
+
+      .memo-btn {
+        width: 34px;
+        height: 34px;
+      }
+
+      .mobile-nav {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 90;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border-top: 1px solid var(--border);
+        padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+        box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08);
+      }
+
+      .mnav-btn {
+        border: none;
+        background: transparent;
+        color: var(--text-muted);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        padding: 6px 4px;
+        border-radius: 10px;
+        font-size: 0.7rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: color 0.15s ease, background 0.15s ease;
+      }
+
+      .mnav-btn.active {
+        color: var(--primary);
+        background: var(--primary-soft);
+      }
+
+      .toast {
+        bottom: calc(78px + env(safe-area-inset-bottom));
+      }
+    }
+
+    .title-with-year {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .year-select {
+      appearance: none;
+      -webkit-appearance: none;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #fff;
+      font-size: 1.02rem;
+      font-weight: 800;
+      padding: 2px 24px 2px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      outline: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 7px center;
+      transition: background-color 0.15s ease;
+    }
+    .year-select:hover, .year-select:focus {
+      background-color: rgba(255, 255, 255, 0.28);
+    }
+    .year-select option {
+      color: #0f172a;
+      background: #ffffff;
+      font-weight: 600;
+    }
+    .icon-btn.reset-btn {
+      background: rgba(254, 243, 242, 0.14);
+      border-color: rgba(255, 200, 195, 0.38);
+    }
+    .icon-btn.reset-btn:hover {
+      background: rgba(220, 38, 38, 0.35);
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="title-row">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true" style="padding:0;overflow:hidden;border:1px solid rgba(255,255,255,0.28);"><img src="./icons/icon-192.png" alt="리딩지저스" style="width:100%;height:100%;object-fit:cover;display:block;" /></div>
+          <div>
+            <div class="title-with-year">
+              <select id="yearSelect" class="year-select" aria-label="통독 연도 선택">
+                <option value="2025">2025년</option>
+                <option value="2026">2026년</option>
+                <option value="2027" selected>2027년</option>
+                <option value="2028">2028년</option>
+                <option value="2029">2029년</option>
+                <option value="2030">2030년</option>
+                <option value="2031">2031년</option>
+                <option value="2032">2032년</option>
+                <option value="2033">2033년</option>
+                <option value="2034">2034년</option>
+                <option value="2035">2035년</option>
+              </select>
+              <h1>리딩지저스 성경통독표</h1>
+            </div>
+            <p>한 번 클릭으로 체크 · 재부팅 후에도 자동 유지</p>
+          </div>
+        </div>
+        <div class="top-actions">
+          <button type="button" class="icon-btn reset-btn" id="btnHeaderReset" title="현재 선택한 연도의 체크 기록 초기화">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+            리셋
+          </button>
+          <button type="button" class="icon-btn" id="btnOpenInfo">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            안내·백업
+          </button>
+        </div>
+      </div>
+
+      <div class="hero-progress">
+        <div class="hero-stats">
+          <div class="hero-pct" id="overallPct">0.0%</div>
+          <div class="hero-count" id="overallCount">0 / 271 완료 (남은 일정 271)</div>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="overallBar"></div>
+        </div>
+        <div class="mini-stats">
+          <div class="mini-stat"><span>인트로</span><strong id="statIntro">0 / 1</strong></div>
+          <div class="mini-stat"><span>구약 (1~4권)</span><strong id="statOT">0 / 186</strong></div>
+          <div class="mini-stat"><span>신약 (5~6권)</span><strong id="statNT">0 / 84</strong></div>
+          <div class="mini-stat"><span>교재·영상</span><strong id="statVideos">0 / 0</strong></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="next-card" id="nextCard">
+      <div class="next-info">
+        <div class="next-label" id="nextLabel">다음 읽기 일정</div>
+        <div class="next-text" id="nextText">인트로 · 구약개관</div>
+        <div class="next-sub" id="nextSub">45주 성경통독을 시작하기 전에 구약개관을 먼저 읽거나 시청하세요.</div>
+      </div>
+      <div class="next-btns">
+        <button type="button" class="btn-secondary" id="btnJumpNext">위치 이동</button>
+        <button type="button" class="btn-primary" id="btnCompleteNext">✓ 완료 체크</button>
+      </div>
+    </section>
+
+    <section class="controls">
+      <div class="controls-row">
+        <div class="search-box">
+          <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="search" id="searchInput" placeholder="성경명, 주차, 본문 검색 (예: 시편, 23주, 요 1-4)" />
+        </div>
+        <div class="segmented" role="tablist" aria-label="상태 필터">
+          <button type="button" class="seg-btn active" data-status="all">전체</button>
+          <button type="button" class="seg-btn" data-status="todo">미완료</button>
+          <button type="button" class="seg-btn" data-status="done">완료</button>
+        </div>
+        <div class="segmented" role="tablist" aria-label="보기 방식">
+          <button type="button" class="seg-btn active" data-view="cards">카드</button>
+          <button type="button" class="seg-btn" data-view="poster">한눈에 표</button>
+        </div>
+      </div>
+      <div class="pill-row" id="volPills">
+        <button type="button" class="pill active" data-vol="all">전체 권</button>
+        <button type="button" class="pill" data-vol="인트로">인트로</button>
+        <button type="button" class="pill" data-vol="1권">1권 (1~7주)</button>
+        <button type="button" class="pill" data-vol="2권">2권 (8~15주)</button>
+        <button type="button" class="pill" data-vol="3권">3권 (16~22주)</button>
+        <button type="button" class="pill" data-vol="4권">4권 (23~31주)</button>
+        <button type="button" class="pill" data-vol="5권">5권 (32~38주)</button>
+        <button type="button" class="pill" data-vol="6권">6권 (39~45주)</button>
+      </div>
+    </section>
+
+    <div id="contentArea"></div>
+  </main>
+
+  <!-- Memo Modal -->
+  <div class="modal-backdrop" id="memoModal" role="dialog" aria-modal="true" aria-labelledby="memoModalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="memoModalTitle">읽은 기록 · 묵상 메모</h2>
+        <button type="button" class="close-btn" id="btnCloseMemo" aria-label="닫기">×</button>
+      </div>
+      <div class="field">
+        <label>읽은 날짜</label>
+        <input type="date" id="memoDateInput" />
+      </div>
+      <div class="field">
+        <label>묵상 메모</label>
+        <textarea id="memoTextInput" placeholder="오늘 마음에 남는 말씀이나 기도를 간단히 기록해 보세요."></textarea>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn-secondary" id="btnCancelMemo">취소</button>
+        <button type="button" class="btn-primary" id="btnSaveMemo">저장</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Info & Backup Modal -->
+  <div class="modal-backdrop" id="infoModal" role="dialog" aria-modal="true" aria-labelledby="infoModalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="infoModalTitle">리딩지저스 안내 및 데이터 백업</h2>
+        <button type="button" class="close-btn" id="btnCloseInfo" aria-label="닫기">×</button>
+      </div>
+      <div class="install-guide">
+        <strong>📱 휴대폰 홈 화면에 앱처럼 설치하기</strong>
+        <p>• <b>iPhone (Safari):</b> 하단 공유 버튼(□↑) → <b>홈 화면에 추가</b> → 추가</p>
+        <p>• <b>Android (Chrome):</b> 우측 상단 메뉴(⋮) → <b>홈 화면에 추가</b> 또는 <b>앱 설치</b></p>
+        <p style="font-size:0.74rem;opacity:0.85;margin-top:6px;">설치 후에는 인터넷 없이도 전체 화면으로 열리며, 체크 기록은 이 기기에 자동 저장됩니다.</p>
+      </div>
+      <div class="info-block" id="introInfoText"></div>
+      <div class="info-block" id="contactInfoText"></div>
+      <div class="field">
+        <label>진행 기록 관리 (이 기기 브라우저에 자동 저장됨)</label>
+        <div class="backup-grid">
+          <button type="button" class="btn-secondary" id="btnExport">기록 내보내기 (JSON)</button>
+          <button type="button" class="btn-secondary" id="btnImport">기록 불러오기</button>
+          <button type="button" class="btn-danger" id="btnAskReset">전체 초기화</button>
+        </div>
+        <input type="file" id="importFileInput" accept="application/json,.json" style="display:none" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Reset Confirm Modal -->
+  <div class="modal-backdrop" id="resetModal" role="dialog" aria-modal="true" aria-labelledby="resetModalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="resetModalTitle">전체 기록을 초기화할까요?</h2>
+        <button type="button" class="close-btn" id="btnCloseReset" aria-label="닫기">×</button>
+      </div>
+      <p id="resetModalDesc" style="font-size:0.88rem;color:var(--text-muted);margin:0 0 12px;">현재 선택한 연도의 체크 표시와 읽은 날짜, 묵상 메모, 교재·영상 체크가 모두 삭제됩니다. 다른 연도의 기록은 유지됩니다.</p>
+      <div class="modal-foot">
+        <button type="button" class="btn-secondary" id="btnCancelReset">취소</button>
+        <button type="button" class="btn-danger" id="btnConfirmReset">초기화 실행</button>
+      </div>
+    </div>
+  </div>
+
+  <nav class="mobile-nav" aria-label="모바일 하단 메뉴">
+    <button type="button" class="mnav-btn active" id="mnavCards">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      <span>통독 체크</span>
+    </button>
+    <button type="button" class="mnav-btn" id="mnavPoster">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
+      <span>한눈에 표</span>
+    </button>
+    <button type="button" class="mnav-btn" id="mnavSearch">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <span>검색</span>
+    </button>
+    <button type="button" class="mnav-btn" id="mnavInfo">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+      <span>안내·설치</span>
+    </button>
+  </nav>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const PLAN_DATA = {"weeks": [{"id": "intro", "vol": "인트로", "week": "인트로", "bible": "구약개관", "bookVid": "1권 도입", "days": [{"id": "intro-0", "day": "사전준비", "reading": "45주 성경통독을 시작하기 전에 구약개관을 먼저 읽거나 시청하세요."}]}, {"id": "w1", "vol": "1권", "week": "1주", "bible": "창세기1", "bookVid": "1권 1강", "days": [{"id": "w1-d1", "day": "1일차", "reading": "창 1-4"}, {"id": "w1-d2", "day": "2일차", "reading": "창 5-8"}, {"id": "w1-d3", "day": "3일차", "reading": "창 9-12"}, {"id": "w1-d4", "day": "4일차", "reading": "창 13-16"}, {"id": "w1-d5", "day": "5일차", "reading": "창 17-20"}, {"id": "w1-d6", "day": "6일차", "reading": "창 21-24"}]}, {"id": "w2", "vol": "1권", "week": "2주", "bible": "창세기2", "bookVid": "1권 2강", "days": [{"id": "w2-d1", "day": "1일차", "reading": "창 25-28"}, {"id": "w2-d2", "day": "2일차", "reading": "창 29-32"}, {"id": "w2-d3", "day": "3일차", "reading": "창 33-36"}, {"id": "w2-d4", "day": "4일차", "reading": "창 37-40"}, {"id": "w2-d5", "day": "5일차", "reading": "창 41-45"}, {"id": "w2-d6", "day": "6일차", "reading": "창 46-50"}]}, {"id": "w3", "vol": "1권", "week": "3주", "bible": "출애굽기", "bookVid": "1권 3강", "days": [{"id": "w3-d1", "day": "1일차", "reading": "출 1-6"}, {"id": "w3-d2", "day": "2일차", "reading": "출 7-12"}, {"id": "w3-d3", "day": "3일차", "reading": "출 13-19"}, {"id": "w3-d4", "day": "4일차", "reading": "출 20-26"}, {"id": "w3-d5", "day": "5일차", "reading": "출 27-33"}, {"id": "w3-d6", "day": "6일차", "reading": "출 34-40"}]}, {"id": "w4", "vol": "1권", "week": "4주", "bible": "레위기", "bookVid": "1권 4강", "days": [{"id": "w4-d1", "day": "1일차", "reading": "레 1-5"}, {"id": "w4-d2", "day": "2일차", "reading": "레 6-10"}, {"id": "w4-d3", "day": "3일차", "reading": "레 11-15"}, {"id": "w4-d4", "day": "4일차", "reading": "레 16-20"}, {"id": "w4-d5", "day": "5일차", "reading": "레 21-25"}, {"id": "w4-d6", "day": "6일차", "reading": "레 26-27"}]}, {"id": "w5", "vol": "1권", "week": "5주", "bible": "민수기", "bookVid": "1권 5강", "days": [{"id": "w5-d1", "day": "1일차", "reading": "민 1-6"}, {"id": "w5-d2", "day": "2일차", "reading": "민 7-12"}, {"id": "w5-d3", "day": "3일차", "reading": "민 13-18"}, {"id": "w5-d4", "day": "4일차", "reading": "민 19-24"}, {"id": "w5-d5", "day": "5일차", "reading": "민 25-30"}, {"id": "w5-d6", "day": "6일차", "reading": "민 31-36"}]}, {"id": "w6", "vol": "1권", "week": "6주", "bible": "신명기", "bookVid": "1권 6강", "days": [{"id": "w6-d1", "day": "1일차", "reading": "신 1-6"}, {"id": "w6-d2", "day": "2일차", "reading": "신 7-12"}, {"id": "w6-d3", "day": "3일차", "reading": "신 13-18"}, {"id": "w6-d4", "day": "4일차", "reading": "신 19-24"}, {"id": "w6-d5", "day": "5일차", "reading": "신 25-29"}, {"id": "w6-d6", "day": "6일차", "reading": "신 30-34"}]}, {"id": "w7", "vol": "1권", "week": "7주", "bible": "여호수아", "bookVid": "1권 7강", "days": [{"id": "w7-d1", "day": "1일차", "reading": "수 1-4"}, {"id": "w7-d2", "day": "2일차", "reading": "수 5-8"}, {"id": "w7-d3", "day": "3일차", "reading": "수 9-12"}, {"id": "w7-d4", "day": "4일차", "reading": "수 13-16"}, {"id": "w7-d5", "day": "5일차", "reading": "수 17-20"}, {"id": "w7-d6", "day": "6일차", "reading": "수 21-24"}]}, {"id": "w8", "vol": "2권", "week": "8주", "bible": "사사기", "bookVid": "2권 1강", "days": [{"id": "w8-d1", "day": "1일차", "reading": "삿 1-4"}, {"id": "w8-d2", "day": "2일차", "reading": "삿 5-8"}, {"id": "w8-d3", "day": "3일차", "reading": "삿 9-12"}, {"id": "w8-d4", "day": "4일차", "reading": "삿 13-16"}, {"id": "w8-d5", "day": "5일차", "reading": "삿 17-21"}, {"id": "w8-d6", "day": "6일차", "reading": "룻 1-4"}]}, {"id": "w9", "vol": "2권", "week": "9주", "bible": "사무엘상·하1", "bookVid": "2권 2강", "days": [{"id": "w9-d1", "day": "1일차", "reading": "삼상 1-5"}, {"id": "w9-d2", "day": "2일차", "reading": "삼상 6-10"}, {"id": "w9-d3", "day": "3일차", "reading": "삼상 11-15"}, {"id": "w9-d4", "day": "4일차", "reading": "삼상 16-20"}, {"id": "w9-d5", "day": "5일차", "reading": "삼상 21-25"}, {"id": "w9-d6", "day": "6일차", "reading": "삼상 26-31"}]}, {"id": "w10", "vol": "2권", "week": "10주", "bible": "사무엘상·하2", "bookVid": "2권 3강", "days": [{"id": "w10-d1", "day": "1일차", "reading": "삼하 1-4"}, {"id": "w10-d2", "day": "2일차", "reading": "삼하 5-8"}, {"id": "w10-d3", "day": "3일차", "reading": "삼하 9-12"}, {"id": "w10-d4", "day": "4일차", "reading": "삼하 13-16"}, {"id": "w10-d5", "day": "5일차", "reading": "삼하 17-20"}, {"id": "w10-d6", "day": "6일차", "reading": "삼하 21-24"}]}, {"id": "w11", "vol": "2권", "week": "11주", "bible": "열왕기상·하", "bookVid": "2권 4강", "days": [{"id": "w11-d1", "day": "1일차", "reading": "왕상 1-4"}, {"id": "w11-d2", "day": "2일차", "reading": "왕상 5-7"}, {"id": "w11-d3", "day": "3일차", "reading": "왕상 8-10"}, {"id": "w11-d4", "day": "4일차", "reading": "왕상 11-14"}, {"id": "w11-d5", "day": "5일차", "reading": "왕상 15-18"}, {"id": "w11-d6", "day": "6일차", "reading": "왕상 19-22"}]}, {"id": "w12", "vol": "2권", "week": "12주", "bible": "열왕기상·하", "bookVid": "2권 4강", "days": [{"id": "w12-d1", "day": "1일차", "reading": "왕하 1-4"}, {"id": "w12-d2", "day": "2일차", "reading": "왕하 5-8"}, {"id": "w12-d3", "day": "3일차", "reading": "왕하 9-12"}, {"id": "w12-d4", "day": "4일차", "reading": "왕하 13-16"}, {"id": "w12-d5", "day": "5일차", "reading": "왕하 17-20"}, {"id": "w12-d6", "day": "6일차", "reading": "왕하 21-25"}]}, {"id": "w13", "vol": "2권", "week": "13주", "bible": "역대상·하", "bookVid": "2권 5강", "days": [{"id": "w13-d1", "day": "1일차", "reading": "대상 1-5"}, {"id": "w13-d2", "day": "2일차", "reading": "대상 6-10"}, {"id": "w13-d3", "day": "3일차", "reading": "대상 11-15"}, {"id": "w13-d4", "day": "4일차", "reading": "대상 16-20"}, {"id": "w13-d5", "day": "5일차", "reading": "대상 21-25"}, {"id": "w13-d6", "day": "6일차", "reading": "대상 26-29"}]}, {"id": "w14", "vol": "2권", "week": "14주", "bible": "유배기", "bookVid": "2권 6강", "days": [{"id": "w14-d1", "day": "1일차", "reading": "대하 1-6"}, {"id": "w14-d2", "day": "2일차", "reading": "대하 7-12"}, {"id": "w14-d3", "day": "3일차", "reading": "대하 13-18"}, {"id": "w14-d4", "day": "4일차", "reading": "대하 19-24"}, {"id": "w14-d5", "day": "5일차", "reading": "대하 25-30"}, {"id": "w14-d6", "day": "6일차", "reading": "대하 31-36"}]}, {"id": "w15", "vol": "2권", "week": "15주", "bible": "에스라·느헤미야·에스더", "bookVid": "2권 7강", "days": [{"id": "w15-d1", "day": "1일차", "reading": "스 1-5"}, {"id": "w15-d2", "day": "2일차", "reading": "스 6-10"}, {"id": "w15-d3", "day": "3일차", "reading": "느 1-6"}, {"id": "w15-d4", "day": "4일차", "reading": "느 7-13"}, {"id": "w15-d5", "day": "5일차", "reading": "에 1-5"}, {"id": "w15-d6", "day": "6일차", "reading": "에 6-10"}]}, {"id": "w16", "vol": "3권", "week": "16주", "bible": "욥기", "bookVid": "3권 1강", "days": [{"id": "w16-d1", "day": "1일차", "reading": "욥 1-7"}, {"id": "w16-d2", "day": "2일차", "reading": "욥 8-14"}, {"id": "w16-d3", "day": "3일차", "reading": "욥 15-21"}, {"id": "w16-d4", "day": "4일차", "reading": "욥 22-28"}, {"id": "w16-d5", "day": "5일차", "reading": "욥 29-35"}, {"id": "w16-d6", "day": "6일차", "reading": "욥 36-42"}]}, {"id": "w17", "vol": "3권", "week": "17주", "bible": "시편1", "bookVid": "3권 2강", "days": [{"id": "w17-d1", "day": "1일차", "reading": "시 1-6"}, {"id": "w17-d2", "day": "2일차", "reading": "시 7-12"}, {"id": "w17-d3", "day": "3일차", "reading": "시 13-18"}, {"id": "w17-d4", "day": "4일차", "reading": "시 19-24"}, {"id": "w17-d5", "day": "5일차", "reading": "시 25-30"}, {"id": "w17-d6", "day": "6일차", "reading": "시 31-36"}]}, {"id": "w18", "vol": "3권", "week": "18주", "bible": "시편2", "bookVid": "3권 3강", "days": [{"id": "w18-d1", "day": "1일차", "reading": "시 37-42"}, {"id": "w18-d2", "day": "2일차", "reading": "시 43-48"}, {"id": "w18-d3", "day": "3일차", "reading": "시 49-54"}, {"id": "w18-d4", "day": "4일차", "reading": "시 55-60"}, {"id": "w18-d5", "day": "5일차", "reading": "시 61-66"}, {"id": "w18-d6", "day": "6일차", "reading": "시 67-72"}]}, {"id": "w19", "vol": "3권", "week": "19주", "bible": "시편3", "bookVid": "3권 4강", "days": [{"id": "w19-d1", "day": "1일차", "reading": "시 73-78"}, {"id": "w19-d2", "day": "2일차", "reading": "시 79-84"}, {"id": "w19-d3", "day": "3일차", "reading": "시 85-90"}, {"id": "w19-d4", "day": "4일차", "reading": "시 91-96"}, {"id": "w19-d5", "day": "5일차", "reading": "시 97-102"}, {"id": "w19-d6", "day": "6일차", "reading": "시 103-109"}]}, {"id": "w20", "vol": "3권", "week": "20주", "bible": "시편4", "bookVid": "3권 5강", "days": [{"id": "w20-d1", "day": "1일차", "reading": "시 110-115"}, {"id": "w20-d2", "day": "2일차", "reading": "시 116-120"}, {"id": "w20-d3", "day": "3일차", "reading": "시 121-125"}, {"id": "w20-d4", "day": "4일차", "reading": "시 126-130"}, {"id": "w20-d5", "day": "5일차", "reading": "시 131-140"}, {"id": "w20-d6", "day": "6일차", "reading": "시 141-150"}]}, {"id": "w21", "vol": "3권", "week": "21주", "bible": "잠언", "bookVid": "3권 6강", "days": [{"id": "w21-d1", "day": "1일차", "reading": "잠 1-5"}, {"id": "w21-d2", "day": "2일차", "reading": "잠 6-10"}, {"id": "w21-d3", "day": "3일차", "reading": "잠 11-15"}, {"id": "w21-d4", "day": "4일차", "reading": "잠 16-20"}, {"id": "w21-d5", "day": "5일차", "reading": "잠 21-25"}, {"id": "w21-d6", "day": "6일차", "reading": "잠 26-31"}]}, {"id": "w22", "vol": "3권", "week": "22주", "bible": "전도서·아가", "bookVid": "3권 7강", "days": [{"id": "w22-d1", "day": "1일차", "reading": "전 1-3"}, {"id": "w22-d2", "day": "2일차", "reading": "전 4-6"}, {"id": "w22-d3", "day": "3일차", "reading": "전 7-9"}, {"id": "w22-d4", "day": "4일차", "reading": "전 10-12"}, {"id": "w22-d5", "day": "5일차", "reading": "아 1-4"}, {"id": "w22-d6", "day": "6일차", "reading": "아 5-8"}]}, {"id": "w23", "vol": "4권", "week": "23주", "bible": "이사야", "bookVid": "4권 1강", "days": [{"id": "w23-d1", "day": "1일차", "reading": "사 1-5"}, {"id": "w23-d2", "day": "2일차", "reading": "사 6-10"}, {"id": "w23-d3", "day": "3일차", "reading": "사 11-15"}, {"id": "w23-d4", "day": "4일차", "reading": "사 16-20"}, {"id": "w23-d5", "day": "5일차", "reading": "사 21-25"}, {"id": "w23-d6", "day": "6일차", "reading": "사 26-30"}]}, {"id": "w24", "vol": "4권", "week": "24주", "bible": "이사야", "bookVid": "4권 1강", "days": [{"id": "w24-d1", "day": "1일차", "reading": "사 31-36"}, {"id": "w24-d2", "day": "2일차", "reading": "사 37-42"}, {"id": "w24-d3", "day": "3일차", "reading": "사 43-48"}, {"id": "w24-d4", "day": "4일차", "reading": "사 49-54"}, {"id": "w24-d5", "day": "5일차", "reading": "사 55-60"}, {"id": "w24-d6", "day": "6일차", "reading": "사 61-66"}]}, {"id": "w25", "vol": "4권", "week": "25주", "bible": "예레미야", "bookVid": "4권 2강", "days": [{"id": "w25-d1", "day": "1일차", "reading": "렘 1-5"}, {"id": "w25-d2", "day": "2일차", "reading": "렘 6-10"}, {"id": "w25-d3", "day": "3일차", "reading": "렘 11-15"}, {"id": "w25-d4", "day": "4일차", "reading": "렘 16-20"}, {"id": "w25-d5", "day": "5일차", "reading": "렘 21-25"}, {"id": "w25-d6", "day": "6일차", "reading": "렘 26-30"}]}, {"id": "w26", "vol": "4권", "week": "26주", "bible": "예레미야", "bookVid": "4권 2강", "days": [{"id": "w26-d1", "day": "1일차", "reading": "렘 31-35"}, {"id": "w26-d2", "day": "2일차", "reading": "렘 36-40"}, {"id": "w26-d3", "day": "3일차", "reading": "렘 41-45"}, {"id": "w26-d4", "day": "4일차", "reading": "렘 46-50"}, {"id": "w26-d5", "day": "5일차", "reading": "렘 51-52"}, {"id": "w26-d6", "day": "6일차", "reading": "애 1-5"}]}, {"id": "w27", "vol": "4권", "week": "27주", "bible": "에스겔", "bookVid": "4권 3강", "days": [{"id": "w27-d1", "day": "1일차", "reading": "겔 1-4"}, {"id": "w27-d2", "day": "2일차", "reading": "겔 5-8"}, {"id": "w27-d3", "day": "3일차", "reading": "겔 9-12"}, {"id": "w27-d4", "day": "4일차", "reading": "겔 13-16"}, {"id": "w27-d5", "day": "5일차", "reading": "겔 17-20"}, {"id": "w27-d6", "day": "6일차", "reading": "겔 21-24"}]}, {"id": "w28", "vol": "4권", "week": "28주", "bible": "에스겔", "bookVid": "4권 3강", "days": [{"id": "w28-d1", "day": "1일차", "reading": "겔 25-28"}, {"id": "w28-d2", "day": "2일차", "reading": "겔 29-32"}, {"id": "w28-d3", "day": "3일차", "reading": "겔 33-36"}, {"id": "w28-d4", "day": "4일차", "reading": "겔 37-40"}, {"id": "w28-d5", "day": "5일차", "reading": "겔 41-44"}, {"id": "w28-d6", "day": "6일차", "reading": "겔 45-48"}]}, {"id": "w29", "vol": "4권", "week": "29주", "bible": "다니엘", "bookVid": "4권 4강", "days": [{"id": "w29-d1", "day": "1일차", "reading": "단 1-4"}, {"id": "w29-d2", "day": "2일차", "reading": "단 5-8"}, {"id": "w29-d3", "day": "3일차", "reading": "단 9-12"}, {"id": "w29-d4", "day": "4일차", "reading": "호 1-5"}, {"id": "w29-d5", "day": "5일차", "reading": "호 6-10"}, {"id": "w29-d6", "day": "6일차", "reading": "호 11-14"}]}, {"id": "w30", "vol": "4권", "week": "30주", "bible": "소선지서", "bookVid": "4권 5강", "days": [{"id": "w30-d1", "day": "1일차", "reading": "욜 1-암 3"}, {"id": "w30-d2", "day": "2일차", "reading": "암 4-9"}, {"id": "w30-d3", "day": "3일차", "reading": "옵 1-욘 4"}, {"id": "w30-d4", "day": "4일차", "reading": "미 1-7"}, {"id": "w30-d5", "day": "5일차", "reading": "나 1-합 3"}, {"id": "w30-d6", "day": "6일차", "reading": "습 1-3"}]}, {"id": "w31", "vol": "4권", "week": "31주", "bible": "소선지서", "bookVid": "4권 5강", "days": [{"id": "w31-d1", "day": "1일차", "reading": "학 1-2"}, {"id": "w31-d2", "day": "2일차", "reading": "슥 1-5"}, {"id": "w31-d3", "day": "3일차", "reading": "슥 6-10"}, {"id": "w31-d4", "day": "4일차", "reading": "슥 11-14"}, {"id": "w31-d5", "day": "5일차", "reading": "말 1-2"}, {"id": "w31-d6", "day": "6일차", "reading": "말 3-4"}]}, {"id": "w32", "vol": "5권", "week": "32주", "bible": "복음서1", "bookVid": "5권 1강", "days": [{"id": "w32-d1", "day": "1일차", "reading": "마 1-3"}, {"id": "w32-d2", "day": "2일차", "reading": "마 4-6"}, {"id": "w32-d3", "day": "3일차", "reading": "마 7-9"}, {"id": "w32-d4", "day": "4일차", "reading": "마 10-12"}, {"id": "w32-d5", "day": "5일차", "reading": "마 13-15"}, {"id": "w32-d6", "day": "6일차", "reading": "마 16-18"}]}, {"id": "w33", "vol": "5권", "week": "33주", "bible": "복음서2", "bookVid": "5권 2강", "days": [{"id": "w33-d1", "day": "1일차", "reading": "마 19-21"}, {"id": "w33-d2", "day": "2일차", "reading": "마 22-24"}, {"id": "w33-d3", "day": "3일차", "reading": "마 25-28"}, {"id": "w33-d4", "day": "4일차", "reading": "막 1-5"}, {"id": "w33-d5", "day": "5일차", "reading": "막 6-10"}, {"id": "w33-d6", "day": "6일차", "reading": "막 11-16"}]}, {"id": "w34", "vol": "5권", "week": "34주", "bible": "복음서3", "bookVid": "5권 3강", "days": [{"id": "w34-d1", "day": "1일차", "reading": "눅 1-4"}, {"id": "w34-d2", "day": "2일차", "reading": "눅 5-8"}, {"id": "w34-d3", "day": "3일차", "reading": "눅 9-12"}, {"id": "w34-d4", "day": "4일차", "reading": "눅 13-16"}, {"id": "w34-d5", "day": "5일차", "reading": "눅 17-20"}, {"id": "w34-d6", "day": "6일차", "reading": "눅 21-24"}]}, {"id": "w35", "vol": "5권", "week": "35주", "bible": "복음서4", "bookVid": "5권 4강", "days": [{"id": "w35-d1", "day": "1일차", "reading": "요 1-4"}, {"id": "w35-d2", "day": "2일차", "reading": "요 5-8"}, {"id": "w35-d3", "day": "3일차", "reading": "요 9-12"}, {"id": "w35-d4", "day": "4일차", "reading": "요 13-16"}, {"id": "w35-d5", "day": "5일차", "reading": "요 17-19"}, {"id": "w35-d6", "day": "6일차", "reading": "요 20-21"}]}, {"id": "w36", "vol": "5권", "week": "36주", "bible": "사도행전1", "bookVid": "5권 5강", "days": [{"id": "w36-d1", "day": "1일차", "reading": "행 1-3"}, {"id": "w36-d2", "day": "2일차", "reading": "행 4-5"}, {"id": "w36-d3", "day": "3일차", "reading": "행 6-8"}, {"id": "w36-d4", "day": "4일차", "reading": "행 9-10"}, {"id": "w36-d5", "day": "5일차", "reading": "행 11-13"}, {"id": "w36-d6", "day": "6일차", "reading": "행 14-15"}]}, {"id": "w37", "vol": "5권", "week": "37주", "bible": "사도행전2", "bookVid": "5권 6강", "days": [{"id": "w37-d1", "day": "1일차", "reading": "행 16-18"}, {"id": "w37-d2", "day": "2일차", "reading": "행 19-20"}, {"id": "w37-d3", "day": "3일차", "reading": "행 21-22"}, {"id": "w37-d4", "day": "4일차", "reading": "행 23-24"}, {"id": "w37-d5", "day": "5일차", "reading": "행 25-26"}, {"id": "w37-d6", "day": "6일차", "reading": "행 27-28"}]}, {"id": "w38", "vol": "5권", "week": "38주", "bible": "로마서", "bookVid": "5권 7강", "days": [{"id": "w38-d1", "day": "1일차", "reading": "롬 1-3"}, {"id": "w38-d2", "day": "2일차", "reading": "롬 4-6"}, {"id": "w38-d3", "day": "3일차", "reading": "롬 7-8"}, {"id": "w38-d4", "day": "4일차", "reading": "롬 9-11"}, {"id": "w38-d5", "day": "5일차", "reading": "롬 12-14"}, {"id": "w38-d6", "day": "6일차", "reading": "롬 15-16"}]}, {"id": "w39", "vol": "6권", "week": "39주", "bible": "바울 서신1", "bookVid": "6권 1강", "days": [{"id": "w39-d1", "day": "1일차", "reading": "고전 1-4"}, {"id": "w39-d2", "day": "2일차", "reading": "고전 5-8"}, {"id": "w39-d3", "day": "3일차", "reading": "고전 9-12"}, {"id": "w39-d4", "day": "4일차", "reading": "고전 13-16"}, {"id": "w39-d5", "day": "5일차", "reading": "고후 1-3"}, {"id": "w39-d6", "day": "6일차", "reading": "고후 4-6"}]}, {"id": "w40", "vol": "6권", "week": "40주", "bible": "바울 서신2", "bookVid": "6권 2강", "days": [{"id": "w40-d1", "day": "1일차", "reading": "고후 7-9"}, {"id": "w40-d2", "day": "2일차", "reading": "고후 10-13"}, {"id": "w40-d3", "day": "3일차", "reading": "갈 1-6"}, {"id": "w40-d4", "day": "4일차", "reading": "엡 1-3"}, {"id": "w40-d5", "day": "5일차", "reading": "엡 4-6"}, {"id": "w40-d6", "day": "6일차", "reading": "빌 1-4"}]}, {"id": "w41", "vol": "6권", "week": "41주", "bible": "바울 서신3", "bookVid": "6권 3강", "days": [{"id": "w41-d1", "day": "1일차", "reading": "골 1-4"}, {"id": "w41-d2", "day": "2일차", "reading": "살전 1-5"}, {"id": "w41-d3", "day": "3일차", "reading": "살후 1-3"}, {"id": "w41-d4", "day": "4일차", "reading": "딤전 1-6"}, {"id": "w41-d5", "day": "5일차", "reading": "딤후 1-4"}, {"id": "w41-d6", "day": "6일차", "reading": "딛-몬"}]}, {"id": "w42", "vol": "6권", "week": "42주", "bible": "일반 서신1(히브리서)", "bookVid": "6권 4강", "days": [{"id": "w42-d1", "day": "1일차", "reading": "히 1-3"}, {"id": "w42-d2", "day": "2일차", "reading": "히 4-6"}, {"id": "w42-d3", "day": "3일차", "reading": "히 7-9"}, {"id": "w42-d4", "day": "4일차", "reading": "히 10-13"}, {"id": "w42-d5", "day": "5일차", "reading": "약 1-3"}, {"id": "w42-d6", "day": "6일차", "reading": "약 4-5"}]}, {"id": "w43", "vol": "6권", "week": "43주", "bible": "일반 서신2(요한일서)", "bookVid": "6권 5강", "days": [{"id": "w43-d1", "day": "1일차", "reading": "벧전 1-5"}, {"id": "w43-d2", "day": "2일차", "reading": "벧후 1-3"}, {"id": "w43-d3", "day": "3일차", "reading": "요일 1-3"}, {"id": "w43-d4", "day": "4일차", "reading": "요일 4-5"}, {"id": "w43-d5", "day": "5일차", "reading": "요이-요삼"}, {"id": "w43-d6", "day": "6일차", "reading": "유다서"}]}, {"id": "w44", "vol": "6권", "week": "44주", "bible": "요한계시록1", "bookVid": "6권 6강", "days": [{"id": "w44-d1", "day": "1일차", "reading": "계 1"}, {"id": "w44-d2", "day": "2일차", "reading": "계 2-3"}, {"id": "w44-d3", "day": "3일차", "reading": "계 4-5"}, {"id": "w44-d4", "day": "4일차", "reading": "계 6-7"}, {"id": "w44-d5", "day": "5일차", "reading": "계 8-9"}, {"id": "w44-d6", "day": "6일차", "reading": "계 10-11"}]}, {"id": "w45", "vol": "6권", "week": "45주", "bible": "요한계시록2", "bookVid": "6권 7강", "days": [{"id": "w45-d1", "day": "1일차", "reading": "계 12-13"}, {"id": "w45-d2", "day": "2일차", "reading": "계 14-15"}, {"id": "w45-d3", "day": "3일차", "reading": "계 16-17"}, {"id": "w45-d4", "day": "4일차", "reading": "계 18-19"}, {"id": "w45-d5", "day": "5일차", "reading": "계 20-21"}, {"id": "w45-d6", "day": "6일차", "reading": "계 22"}]}], "introText": "리딩지저스란?\n예수 그리스도를 중심으로\n성경 전체를 읽도록 안내하는 프로그램입니다.\n리딩지저스 교재\n리딩지저스 교재는 성경전체를 그리스도 중심 으로 읽도록 돕는 교재입니다. 처음 성경통독을\n시작하는 공동체가 쉽게 활용할 수 있는 《리딩지저스 성경통독 라이트》 시리즈와, 그리스도 중심으로 성경을 더욱 깊이 읽도록 돕는 《리딩지저스》 시리즈가 있습니다.\n리딩지저스 영상\n리딩지저스 영상은 교재의 성경수업을 스토리 텔링 형식으로 구성하여 내용을 보다 쉽게 이해\n할 수 있도록 제작되었습니다. 창세기부터 요한계시록까지 성경 전체를 그리스도 중심으로 개관하는 영상으로 한 주를 시작하세요.\n리딩지저스 오디오 바이블\n리딩지저스 오디오 바이블은 교재의 성경읽기 일정에 맞추어 성경을 읽을 수 있도록 전문 성우\n의 목소리로 제작되었습니다. 하루 약 20분씩 들으면 성경을 1년 (45주)에 1독할 수 있습니다. 리딩지저스 오디오 바이블과 함께 말 씀으로 하루를 시작하세요.", "contactText": "•홈페이지 wtskorea.org\n•블로그 blog.naver.com/readingjesus\n•페이스북 facebook.com/readingjesus\n•인스타그램 instagram.com/readingjesusnet\n•유튜브 youtube.com/readingjesus\n•교재 문의 readingjesus@wts.edu  |  02-2289-9081"};
+    const STORAGE_KEY = "reading_jesus_2026_state_v1";
+    const VIDEOS_KEY = "reading_jesus_2026_videos_v1";
+    const MULTIYEAR_KEY = "reading_jesus_multiyear_v1";
+    const DEFAULT_YEAR = "2027";
+    const UNIQUE_VIDEOS = Array.from(new Set(PLAN_DATA.weeks.map(w => w.bookVid).filter(Boolean)));
+
+    // Build flat lookup map for quick stats and next-item jump
+    const ALL_ITEMS = [];
+    const ITEM_MAP = {};
+    PLAN_DATA.weeks.forEach(w => {
+      w.days.forEach(d => {
+        const entry = { ...d, weekId: w.id, week: w.week, vol: w.vol, bible: w.bible, bookVid: w.bookVid };
+        ALL_ITEMS.push(entry);
+        ITEM_MAP[d.id] = entry;
+      });
+    });
+
+    const state = {
+      year: DEFAULT_YEAR,
+      yearData: {}, // { [year]: { progress: {}, videos: {} } }
+      progress: {}, // active year's progress reference
+      videos: {},   // active year's videos reference
+      filterVol: "all",
+      filterStatus: "all",
+      view: "cards",
+      query: "",
+      editingId: null,
+    };
+
+    function todayStr() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function ensureYearBucket(yr) {
+      if (!state.yearData[yr] || typeof state.yearData[yr] !== "object") {
+        state.yearData[yr] = { progress: {}, videos: {} };
+      }
+      if (!state.yearData[yr].progress || typeof state.yearData[yr].progress !== "object") {
+        state.yearData[yr].progress = {};
+      }
+      if (!state.yearData[yr].videos || typeof state.yearData[yr].videos !== "object") {
+        state.yearData[yr].videos = {};
+      }
+      return state.yearData[yr];
+    }
+
+    function bindActiveYear(yr) {
+      state.year = String(yr || DEFAULT_YEAR);
+      const bucket = ensureYearBucket(state.year);
+      state.progress = bucket.progress;
+      state.videos = bucket.videos;
+      const sel = document.getElementById("yearSelect");
+      if (sel) sel.value = state.year;
+      document.title = `${state.year}년 리딩지저스 성경통독 체크앱`;
+    }
+
+    function applyLoadedData(data) {
+      if (!data || typeof data !== "object") return;
+      if (data.yearData && typeof data.yearData === "object") {
+        Object.keys(data.yearData).forEach((yr) => {
+          const b = data.yearData[yr];
+          if (b && typeof b === "object") {
+            state.yearData[yr] = {
+              progress: (b.progress && typeof b.progress === "object") ? b.progress : {},
+              videos: (b.videos && typeof b.videos === "object") ? b.videos : {},
+            };
+          }
+        });
+        bindActiveYear(data.activeYear || state.year || DEFAULT_YEAR);
+      } else {
+        // Backward compatibility: migrate legacy single-year data into DEFAULT_YEAR (2027)
+        const bucket = ensureYearBucket(DEFAULT_YEAR);
+        if (data.progress && typeof data.progress === "object") {
+          bucket.progress = data.progress;
+        }
+        if (data.videos && typeof data.videos === "object") {
+          bucket.videos = data.videos;
+        }
+        bindActiveYear(state.year || DEFAULT_YEAR);
+      }
+    }
+
+    function loadFromLocalStorage() {
+      try {
+        const rawMulti = localStorage.getItem(MULTIYEAR_KEY);
+        if (rawMulti) {
+          applyLoadedData(JSON.parse(rawMulti));
+          return;
+        }
+        // Fallback migration from legacy keys
+        const bucket = ensureYearBucket(DEFAULT_YEAR);
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") bucket.progress = parsed;
+        }
+        const rawVids = localStorage.getItem(VIDEOS_KEY);
+        if (rawVids) {
+          const parsedVids = JSON.parse(rawVids);
+          if (parsedVids && typeof parsedVids === "object") bucket.videos = parsedVids;
+        }
+        bindActiveYear(DEFAULT_YEAR);
+      } catch (e) {
+        bindActiveYear(DEFAULT_YEAR);
+      }
+    }
+
+    function saveToLocalStorage() {
+      try {
+        const bucket = ensureYearBucket(state.year);
+        bucket.progress = state.progress;
+        bucket.videos = state.videos;
+        localStorage.setItem(MULTIYEAR_KEY, JSON.stringify({
+          activeYear: state.year,
+          yearData: state.yearData,
+        }));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.progress));
+        localStorage.setItem(VIDEOS_KEY, JSON.stringify(state.videos));
+      } catch (e) {
+        // Ignore storage quota/access errors
+      }
+    }
+
+    function loadState() {
+      loadFromLocalStorage();
+      if (window.pageVault) {
+        Promise.resolve(window.pageVault.ready).then(() => {
+          return window.pageVault.load('app.state');
+        }).then((saved) => {
+          if (saved) {
+            applyLoadedData(saved);
+            saveToLocalStorage();
+            render();
+          }
+        }).catch(() => {});
+        if (typeof window.pageVault.onRestore === "function") {
+          window.pageVault.onRestore((saved) => {
+            if (saved) {
+              applyLoadedData(saved);
+              saveToLocalStorage();
+              render();
+            }
+          });
+        }
+      }
+    }
+
+    function saveState() {
+      saveToLocalStorage();
+      if (window.pageVault) {
+        const snapshot = {
+          activeYear: state.year,
+          yearData: state.yearData,
+          progress: state.progress,
+          videos: state.videos,
+          updatedAt: new Date().toISOString(),
+        };
+        Promise.resolve(window.pageVault.ready).then(() => {
+          return window.pageVault.save('app.state', snapshot);
+        }).catch(() => {});
+      }
+    }
+
+    function isVideoDone(bookVid) {
+      return Boolean(state.videos[bookVid]);
+    }
+
+    function toggleVideo(bookVid) {
+      if (!bookVid) return;
+      const next = !isVideoDone(bookVid);
+      if (next) state.videos[bookVid] = true;
+      else delete state.videos[bookVid];
+      saveState();
+      render();
+      showToast(next ? `✓ 교재·영상(${bookVid}) 저장됨` : `교재·영상(${bookVid}) 지움됨`);
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 1800);
+    }
+
+    function isDone(id) {
+      return Boolean(state.progress[id] && state.progress[id].done);
+    }
+
+    function getRecord(id) {
+      return state.progress[id] || { done: false, date: "", memo: "" };
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function toggleItem(id, silent) {
+      const prev = getRecord(id);
+      const nextDone = !prev.done;
+      state.progress[id] = {
+        done: nextDone,
+        date: nextDone ? (prev.date || todayStr()) : prev.date,
+        memo: prev.memo || "",
+      };
+      if (!nextDone && !state.progress[id].memo) {
+        delete state.progress[id];
+      }
+      saveState();
+      render();
+      if (!silent) {
+        const item = ITEM_MAP[id];
+        const shortName = item ? `${item.week} ${item.day}` : "";
+        showToast(nextDone ? `✓ ${shortName} 저장됨` : `${shortName} 지움됨`);
+      }
+    }
+
+    function toggleWeekAll(weekId) {
+      const w = PLAN_DATA.weeks.find(x => x.id === weekId);
+      if (!w) return;
+      const allDone = w.days.every(d => isDone(d.id));
+      const dStr = todayStr();
+      w.days.forEach(d => {
+        const prev = getRecord(d.id);
+        if (allDone) {
+          if (prev.memo) {
+            state.progress[d.id] = { done: false, date: prev.date, memo: prev.memo };
+          } else {
+            delete state.progress[d.id];
+          }
+        } else {
+          state.progress[d.id] = {
+            done: true,
+            date: prev.date || dStr,
+            memo: prev.memo || "",
+          };
+        }
+      });
+      saveState();
+      render();
+      showToast(allDone ? `${w.week} 전체 체크 해제됨` : `✓ ${w.week} 전체 완료 저장됨`);
+    }
+
+    function updateStats() {
+      const total = ALL_ITEMS.length;
+      let done = 0;
+      let introDone = 0, introTotal = 0;
+      let otDone = 0, otTotal = 0;
+      let ntDone = 0, ntTotal = 0;
+
+      ALL_ITEMS.forEach(it => {
+        const d = isDone(it.id);
+        if (d) done++;
+        if (it.vol === "인트로") {
+          introTotal++;
+          if (d) introDone++;
+        } else if (["1권", "2권", "3권", "4권"].includes(it.vol)) {
+          otTotal++;
+          if (d) otDone++;
+        } else {
+          ntTotal++;
+          if (d) ntDone++;
+        }
+      });
+
+      const pct = total > 0 ? (done / total) * 100 : 0;
+      document.getElementById("overallPct").textContent = `${pct.toFixed(1)}%`;
+      document.getElementById("overallCount").textContent = `${done} / ${total} 완료 (남은 일정 ${total - done})`;
+      document.getElementById("overallBar").style.width = `${pct}%`;
+      document.getElementById("statIntro").textContent = `${introDone} / ${introTotal}`;
+      document.getElementById("statOT").textContent = `${otDone} / ${otTotal}`;
+      document.getElementById("statNT").textContent = `${ntDone} / ${ntTotal}`;
+      const vidDoneCount = UNIQUE_VIDEOS.filter(v => isVideoDone(v)).length;
+      document.getElementById("statVideos").textContent = `${vidDoneCount} / ${UNIQUE_VIDEOS.length}`;
+
+      // Next unread banner
+      const next = ALL_ITEMS.find(it => !isDone(it.id));
+      const nextLabel = document.getElementById("nextLabel");
+      const nextText = document.getElementById("nextText");
+      const nextSub = document.getElementById("nextSub");
+      const btnComp = document.getElementById("btnCompleteNext");
+      const btnJump = document.getElementById("btnJumpNext");
+
+      if (next) {
+        nextLabel.textContent = "다음 읽기 일정";
+        nextText.textContent = `${next.week} · ${next.bible} (${next.day})`;
+        nextSub.textContent = next.reading;
+        btnComp.style.display = "inline-flex";
+        btnJump.style.display = "inline-flex";
+        btnComp.dataset.nextId = next.id;
+        btnJump.dataset.nextWeek = next.weekId;
+      } else {
+        nextLabel.textContent = "완독 달성";
+        nextText.textContent = `${state.year}년 성경통독 45주 전 일정을 모두 마치셨습니다!`;
+        nextSub.textContent = "수고하셨습니다. 언제든 다시 돌아보거나 새 백업으로 보관하실 수 있습니다.";
+        btnComp.style.display = "none";
+        btnJump.style.display = "none";
+      }
+    }
+
+    function matchesFilters(week, day) {
+      if (state.filterVol !== "all" && week.vol !== state.filterVol) return false;
+      const done = isDone(day.id);
+      if (state.filterStatus === "done" && !done) return false;
+      if (state.filterStatus === "todo" && done) return false;
+      if (state.query) {
+        const q = state.query.toLowerCase();
+        const hay = `${week.vol} ${week.week} ${week.bible} ${week.bookVid} ${day.day} ${day.reading} ${(getRecord(day.id).memo || "")}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    }
+
+    function renderCards() {
+      const container = document.getElementById("contentArea");
+      const filteredWeeks = [];
+
+      PLAN_DATA.weeks.forEach(w => {
+        const matchedDays = w.days.filter(d => matchesFilters(w, d));
+        if (matchedDays.length > 0) {
+          filteredWeeks.push({ week: w, days: matchedDays });
+        }
+      });
+
+      if (filteredWeeks.length === 0) {
+        container.innerHTML = `<div class="empty-state">조건에 맞는 읽기 일정이 없습니다. 필터나 검색어를 조정해 보세요.</div>`;
+        return;
+      }
+
+      const checkSvg = `<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+      const memoSvg = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>`;
+
+      const html = filteredWeeks.map(({ week, days }) => {
+        const totalInWeek = week.days.length;
+        const doneInWeek = week.days.filter(d => isDone(d.id)).length;
+        const pct = totalInWeek > 0 ? Math.round((doneInWeek / totalInWeek) * 100) : 0;
+        const allDone = doneInWeek === totalInWeek;
+
+        const daysHtml = days.map(d => {
+          const rec = getRecord(d.id);
+          const cls = rec.done ? "day-row checked" : "day-row";
+          const metaParts = [];
+          if (rec.done && rec.date) metaParts.push(`${rec.date} 읽음`);
+          if (rec.memo) metaParts.push(rec.memo);
+          const metaHtml = metaParts.length ? `<div class="day-meta">${escapeHtml(metaParts.join(" · "))}</div>` : "";
+          const memoCls = rec.memo ? "memo-btn has-memo" : "memo-btn";
+
+          return `
+            <div class="${cls}" data-day-row="${d.id}">
+              <button type="button" class="day-toggle-area" data-toggle-id="${d.id}" aria-pressed="${rec.done}">
+                <span class="checkbox-ui" aria-hidden="true">${checkSvg}</span>
+                <span class="day-text-wrap">
+                  <span class="day-main">
+                    <span class="day-label">${escapeHtml(d.day)}</span>
+                    <span class="day-reading">${escapeHtml(d.reading)}</span>
+                  </span>
+                  ${metaHtml}
+                </span>
+              </button>
+              <button type="button" class="${memoCls}" data-memo-id="${d.id}" title="날짜·묵상 메모" aria-label="${escapeHtml(week.week)} ${escapeHtml(d.day)} 메모">${memoSvg}</button>
+            </div>
+          `;
+        }).join("");
+
+        return `
+          <article class="week-card ${allDone ? "all-done" : ""}" id="week-${week.id}">
+            <div class="week-head">
+              <div class="week-title-group">
+                <div class="week-badges">
+                  <span class="badge-week">${escapeHtml(week.week)}</span>
+                  <button type="button" class="badge-vid ${isVideoDone(week.bookVid) ? "done" : ""}" data-vid-toggle="${escapeHtml(week.bookVid)}" aria-pressed="${isVideoDone(week.bookVid)}" title="클릭해서 교재·영상 완료 표시">${isVideoDone(week.bookVid) ? "✓ " : ""}${escapeHtml(week.bookVid)}</button>
+                </div>
+                <div class="week-bible">${escapeHtml(week.bible)}</div>
+              </div>
+              <div class="week-actions">
+                <span class="week-ratio">${doneInWeek} / ${totalInWeek}</span>
+                <button type="button" class="week-toggle-all" data-week-toggle="${week.id}">
+                  ${allDone ? "전체 해제" : "주 전체 체크"}
+                </button>
+              </div>
+            </div>
+            <div class="week-bar"><div class="week-bar-fill" style="width:${pct}%"></div></div>
+            <div class="day-list">${daysHtml}</div>
+          </article>
+        `;
+      }).join("");
+
+      container.innerHTML = `<div class="weeks-grid">${html}</div>`;
+    }
+
+    function renderPoster() {
+      const container = document.getElementById("contentArea");
+      const bands = [
+        { title: "구간 1 · 인트로 및 1~15주 (1~2권)", filter: w => w.id === "intro" || (Number(w.id.slice(1)) >= 1 && Number(w.id.slice(1)) <= 15) },
+        { title: "구간 2 · 16~31주 (3~4권)", filter: w => w.id !== "intro" && Number(w.id.slice(1)) >= 16 && Number(w.id.slice(1)) <= 31 },
+        { title: "구간 3 · 32~45주 (5~6권)", filter: w => w.id !== "intro" && Number(w.id.slice(1)) >= 32 && Number(w.id.slice(1)) <= 45 },
+      ];
+
+      let sectionsHtml = "";
+      bands.forEach(b => {
+        const weeks = PLAN_DATA.weeks.filter(w => {
+          if (!b.filter(w)) return false;
+          if (state.filterVol !== "all" && w.vol !== state.filterVol) return false;
+          if (state.query) {
+            const q = state.query.toLowerCase();
+            const matchWeek = `${w.vol} ${w.week} ${w.bible} ${w.bookVid}`.toLowerCase().includes(q);
+            const matchDay = w.days.some(d => d.reading.toLowerCase().includes(q));
+            if (!matchWeek && !matchDay) return false;
+          }
+          return true;
+        });
+        if (weeks.length === 0) return;
+
+        const headCols = weeks.map(w => `<th>${escapeHtml(w.week)}</th>`).join("");
+        const bibleCols = weeks.map(w => `<td>${escapeHtml(w.bible)}</td>`).join("");
+        const vidCols = weeks.map(w => {
+          const vd = isVideoDone(w.bookVid);
+          return `<td><button type="button" class="vid-cell-btn ${vd ? "done" : ""}" data-vid-toggle="${escapeHtml(w.bookVid)}" aria-pressed="${vd}" title="클릭해서 교재·영상 완료 표시">${vd ? "✓ " : ""}${escapeHtml(w.bookVid)}</button></td>`;
+        }).join("");
+
+        let bodyRows = "";
+        for (let d = 1; d <= 6; d++) {
+          const cells = weeks.map(w => {
+            if (w.id === "intro") {
+              if (d !== 1) return "";
+              const dayObj = w.days[0];
+              const done = isDone(dayObj.id);
+              const dimmed = (state.filterStatus === "done" && !done) || (state.filterStatus === "todo" && done);
+              return `<td rowspan="6" style="opacity:${dimmed ? 0.3 : 1};">
+                <button type="button" class="cell-btn ${done ? "checked" : ""}" style="min-height:216px;" data-toggle-id="${dayObj.id}">
+                  ${done ? '<span class="cell-check-mark">✓</span>' : ""}
+                  <span>구약개관<br>먼저 읽기</span>
+                </button>
+              </td>`;
+            } else {
+              const dayObj = w.days[d - 1];
+              const done = isDone(dayObj.id);
+              const dimmed = (state.filterStatus === "done" && !done) || (state.filterStatus === "todo" && done);
+              return `<td style="opacity:${dimmed ? 0.3 : 1};">
+                <button type="button" class="cell-btn ${done ? "checked" : ""}" data-toggle-id="${dayObj.id}">
+                  ${done ? '<span class="cell-check-mark">✓</span>' : ""}
+                  <span>${escapeHtml(dayObj.reading)}</span>
+                </button>
+              </td>`;
+            }
+          }).join("");
+          bodyRows += `<tr><td class="day-col">${d}일차</td>${cells}</tr>`;
+        }
+
+        sectionsHtml += `
+          <section class="poster-section">
+            <h3 class="poster-title"><span>${escapeHtml(b.title)}</span><span style="font-size:0.74rem;color:var(--text-muted);font-weight:500;">각 칸: 1번 누르면 저장 · 다시 누르면 지움</span></h3>
+            <div class="poster-scroll">
+              <table class="poster-table">
+                <thead><tr><th>주차</th>${headCols}</tr></thead>
+                <tbody>
+                  <tr class="subhead"><td>성경</td>${bibleCols}</tr>
+                  <tr class="vidhead"><td>교재·영상</td>${vidCols}</tr>
+                  ${bodyRows}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        `;
+      });
+
+      container.innerHTML = sectionsHtml || `<div class="empty-state">조건에 맞는 표가 없습니다.</div>`;
+    }
+
+    function render() {
+      updateStats();
+      if (state.view === "cards") renderCards();
+      else renderPoster();
+    }
+
+    function openMemoModal(id) {
+      const item = ITEM_MAP[id];
+      if (!item) return;
+      state.editingId = id;
+      const rec = getRecord(id);
+      document.getElementById("memoModalTitle").textContent = `${item.week} ${item.day} — ${item.reading}`;
+      document.getElementById("memoDateInput").value = rec.date || todayStr();
+      document.getElementById("memoTextInput").value = rec.memo || "";
+      document.getElementById("memoModal").classList.add("open");
+    }
+
+    function closeModal(modalId) {
+      document.getElementById(modalId).classList.remove("open");
+    }
+
+    // Event bindings
+    document.getElementById("contentArea").addEventListener("click", (e) => {
+      const vidBtn = e.target.closest("[data-vid-toggle]");
+      if (vidBtn) {
+        toggleVideo(vidBtn.dataset.vidToggle);
+        return;
+      }
+      const memoBtn = e.target.closest("[data-memo-id]");
+      if (memoBtn) {
+        openMemoModal(memoBtn.dataset.memoId);
+        return;
+      }
+      const weekBtn = e.target.closest("[data-week-toggle]");
+      if (weekBtn) {
+        toggleWeekAll(weekBtn.dataset.weekToggle);
+        return;
+      }
+      const toggleBtn = e.target.closest("[data-toggle-id]");
+      if (toggleBtn) {
+        toggleItem(toggleBtn.dataset.toggleId);
+      }
+    });
+
+    document.getElementById("btnCompleteNext").addEventListener("click", (e) => {
+      const id = e.currentTarget.dataset.nextId;
+      if (id) toggleItem(id);
+    });
+
+    document.getElementById("btnJumpNext").addEventListener("click", (e) => {
+      const weekId = e.currentTarget.dataset.nextWeek;
+      state.view = "cards";
+      state.filterVol = "all";
+      state.filterStatus = "all";
+      state.query = "";
+      document.getElementById("searchInput").value = "";
+      syncFilterUI();
+      render();
+      const target = document.getElementById(`week-${weekId}`);
+      if (target) target.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      state.query = e.target.value.trim();
+      render();
+    });
+
+    document.querySelectorAll("[data-status]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.filterStatus = btn.dataset.status;
+        syncFilterUI();
+        render();
+      });
+    });
+
+    document.querySelectorAll("[data-view]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.view = btn.dataset.view;
+        syncFilterUI();
+        render();
+      });
+    });
+
+    document.querySelectorAll("[data-vol]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.filterVol = btn.dataset.vol;
+        syncFilterUI();
+        render();
+      });
+    });
+
+    function syncFilterUI() {
+      document.querySelectorAll("[data-status]").forEach(b => b.classList.toggle("active", b.dataset.status === state.filterStatus));
+      document.querySelectorAll("[data-view]").forEach(b => b.classList.toggle("active", b.dataset.view === state.view));
+      document.querySelectorAll("[data-vol]").forEach(b => b.classList.toggle("active", b.dataset.vol === state.filterVol));
+      const mc = document.getElementById("mnavCards");
+      const mp = document.getElementById("mnavPoster");
+      if (mc && mp) {
+        mc.classList.toggle("active", state.view === "cards");
+        mp.classList.toggle("active", state.view === "poster");
+      }
+    }
+
+    document.getElementById("mnavCards").addEventListener("click", () => {
+      state.view = "cards";
+      syncFilterUI();
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+    document.getElementById("mnavPoster").addEventListener("click", () => {
+      state.view = "poster";
+      syncFilterUI();
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+    document.getElementById("mnavSearch").addEventListener("click", () => {
+      const input = document.getElementById("searchInput");
+      if (input) {
+        input.scrollIntoView({ behavior: "smooth", block: "center" });
+        setTimeout(() => input.focus(), 200);
+      }
+    });
+    document.getElementById("mnavInfo").addEventListener("click", () => {
+      document.getElementById("btnOpenInfo").click();
+    });
+
+    // Memo modal handlers
+    document.getElementById("btnCloseMemo").addEventListener("click", () => closeModal("memoModal"));
+    document.getElementById("btnCancelMemo").addEventListener("click", () => closeModal("memoModal"));
+    document.getElementById("btnSaveMemo").addEventListener("click", () => {
+      const id = state.editingId;
+      if (!id) return;
+      const dateVal = document.getElementById("memoDateInput").value;
+      const memoVal = document.getElementById("memoTextInput").value.trim();
+      const prev = getRecord(id);
+      if (memoVal || dateVal || prev.done) {
+        state.progress[id] = {
+          done: prev.done,
+          date: dateVal || prev.date || "",
+          memo: memoVal,
+        };
+      } else {
+        delete state.progress[id];
+      }
+      saveState();
+      closeModal("memoModal");
+      render();
+      showToast("메모가 저장되었습니다");
+    });
+
+    // Info & Backup modal handlers
+    document.getElementById("btnOpenInfo").addEventListener("click", () => {
+      document.getElementById("introInfoText").textContent = PLAN_DATA.introText;
+      document.getElementById("contactInfoText").textContent = PLAN_DATA.contactText;
+      document.getElementById("infoModal").classList.add("open");
+    });
+    document.getElementById("btnCloseInfo").addEventListener("click", () => closeModal("infoModal"));
+
+    document.getElementById("btnExport").addEventListener("click", () => {
+      const payload = JSON.stringify({
+        app: "reading-jesus-2026",
+        exportedAt: new Date().toISOString(),
+        activeYear: state.year,
+        yearData: state.yearData,
+        progress: state.progress,
+        videos: state.videos,
+      }, null, 2);
+      const blob = new Blob([payload], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `리딩지저스_통독기록_${todayStr()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("JSON 백업 파일을 저장했습니다");
+    });
+
+    document.getElementById("btnImport").addEventListener("click", () => {
+      document.getElementById("importFileInput").click();
+    });
+
+    document.getElementById("importFileInput").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || "{}"));
+          const imported = parsed.progress || parsed;
+          if (!imported || typeof imported !== "object") throw new Error("invalid");
+          if (parsed && parsed.yearData && typeof parsed.yearData === "object") {
+            applyLoadedData(parsed);
+          } else {
+            const bucket = ensureYearBucket(state.year);
+            bucket.progress = imported;
+            bucket.videos = (parsed && parsed.videos && typeof parsed.videos === "object") ? parsed.videos : {};
+            bindActiveYear(state.year);
+          }
+          saveState();
+          closeModal("infoModal");
+          render();
+          showToast("진행 기록을 불러왔습니다");
+        } catch (err) {
+          showToast("올바른 백업 JSON 파일이 아닙니다");
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    });
+
+    // Year switcher
+    document.getElementById("yearSelect").addEventListener("change", (e) => {
+      const nextYear = e.target.value;
+      bindActiveYear(nextYear);
+      saveState();
+      render();
+      showToast(`${nextYear}년 통독표로 전환했습니다`);
+    });
+
+    // Open reset modal helper
+    function openResetModal() {
+      closeModal("infoModal");
+      document.getElementById("resetModalTitle").textContent = `${state.year}년 기록을 리셋할까요?`;
+      document.getElementById("resetModalDesc").textContent = `현재 선택한 ${state.year}년의 체크 표시, 읽은 날짜, 묵상 메모, 교재·영상 체크가 모두 지워집니다. 다른 연도의 기록은 그대로 유지됩니다.`;
+      document.getElementById("resetModal").classList.add("open");
+    }
+
+    // Reset modal
+    document.getElementById("btnHeaderReset").addEventListener("click", openResetModal);
+    document.getElementById("btnAskReset").addEventListener("click", openResetModal);
+    document.getElementById("btnCloseReset").addEventListener("click", () => closeModal("resetModal"));
+    document.getElementById("btnCancelReset").addEventListener("click", () => closeModal("resetModal"));
+    document.getElementById("btnConfirmReset").addEventListener("click", () => {
+      const bucket = ensureYearBucket(state.year);
+      bucket.progress = {};
+      bucket.videos = {};
+      state.progress = bucket.progress;
+      state.videos = bucket.videos;
+      saveState();
+      closeModal("resetModal");
+      render();
+      showToast(`${state.year}년 기록이 리셋되었습니다`);
+    });
+
+    // Backdrop click close
+    ["memoModal", "infoModal", "resetModal"].forEach(mid => {
+      document.getElementById(mid).addEventListener("click", (e) => {
+        if (e.target.id === mid) closeModal(mid);
+      });
+    });
+
+    loadState();
+    render();
+  </script>
+  <script>
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
